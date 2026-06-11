@@ -6,8 +6,11 @@ import { descent } from '../systems/scroll';
 
 const FIRST_FIXTURE = 8;
 const FIXTURE_SPACING = 10;
+/** Fixtures continue past the end of the descent: receding glows below the
+ * camera sell the unknown depth. Only the slabs are paid for down there —
+ * the real lights never leave the camera's neighborhood. */
 const FIXTURE_COUNT =
-  Math.floor((TOTAL_DEPTH - FIRST_FIXTURE) / FIXTURE_SPACING) + 1;
+  Math.floor((TOTAL_DEPTH + 24 - FIRST_FIXTURE) / FIXTURE_SPACING) + 1;
 
 /** Fixtures alternate between the north and south walls on the way down. */
 function fixturePosition(index: number, out: Vector3): Vector3 {

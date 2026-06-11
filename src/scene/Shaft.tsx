@@ -5,9 +5,10 @@ import { TOTAL_DEPTH } from '../stations/stations';
 
 /** Shaft half-width: the walls sit at ±3m. */
 const HALF = 3;
-/** Steelwork rises slightly above the mouth and overshoots the floor of the fog. */
+/** Steelwork rises slightly above the mouth and continues well past the end
+ * of the descent, so looking down always reads as more shaft, never a floor. */
 const TOP = 0.5;
-const BOTTOM = -(TOTAL_DEPTH + 6);
+const BOTTOM = -(TOTAL_DEPTH + 30);
 const SPAN = TOP - BOTTOM;
 const MID = (TOP + BOTTOM) / 2;
 const RING_SPACING = 3;
