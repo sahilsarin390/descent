@@ -55,3 +55,32 @@ html.lenis body {
   position: relative;
   width: 100%;
 }
+
+.surface-plate {
+  position: fixed;
+  left: 50%;
+  top: 56%;
+  transform: translate(-50%, -50%);
+  padding: 28px 44px 24px;
+  border: 1px solid rgba(190, 205, 220, 0.28);
+  background: rgba(8, 11, 16, 0.42);
+  backdrop-filter: blur(2px);
+  text-align: center;
+}
+
+.surface-plate__designation {
+  font-size: 20px;
+  letter-spacing: 0.34em;
+  margin-bottom: 14px;
+  /* Re-center optically: letter-spacing trails the last glyph */
+  margin-right: -0.34em;
+  color: var(--ink);
+}
+
+.surface-plate__line {
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  margin-right: -0.22em;
+  line-height: 2.1;
+  color: var(--ink-dim);
+}

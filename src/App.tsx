@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { TOTAL_DEPTH, METERS_PER_VIEWPORT } from './stations/stations';
 import { initScroll } from './systems/scroll';
 import { ShaftScene } from './scene/ShaftScene';
+import { SurfaceFloor } from './floors/SurfaceFloor';
 
 export default function App() {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -18,6 +19,7 @@ export default function App() {
         className="descent-track"
         style={{ height: `${(TOTAL_DEPTH / METERS_PER_VIEWPORT) * 100}vh` }}
       />
+      <SurfaceFloor />
     </>
   );
 }
