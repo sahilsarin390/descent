@@ -102,10 +102,17 @@ export function SurfaceExterior() {
         position={[0.6, 5.1, 1.1]}
         target={lightTarget}
         color="#d8e6f2"
-        intensity={220}
-        angle={0.55}
-        penumbra={0.7}
+        intensity={420}
+        angle={0.68}
+        penumbra={0.65}
         decay={2}
+      />
+      {/* Faint cold sky fill — just enough to separate the headframe
+          silhouettes from the night. Reads as moonless sky, not a lamp. */}
+      <hemisphereLight
+        color="#23303f"
+        groundColor="#05070a"
+        intensity={0.25}
       />
     </group>
   );
