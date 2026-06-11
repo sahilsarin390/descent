@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { CatmullRomCurve3, MathUtils, Vector3 } from 'three';
+import { CatmullRomCurve3, MathUtils, Vector2, Vector3 } from 'three';
 import { TOTAL_DEPTH } from '../stations/stations';
 import { descent } from '../systems/scroll';
 
@@ -13,6 +13,10 @@ const SURFACE_TARGET = new Vector3(0, 0.9, 0);
 const LOOK_AHEAD = 0.035;
 /** Portion of the descent over which the gaze tips from the plate to the shaft. */
 const TIP_OVER_END = 0.06;
+/** Mouse parallax: how far (meters) the viewpoint drifts at full deflection. */
+const PARALLAX = new Vector2(0.28, 0.14);
+/** Damping rate for the parallax drift — lower is heavier. */
+const PARALLAX_LAMBDA = 2.2;
 
 /**
  * The camera rides a Catmull-Rom spline built from the station depths:
@@ -28,8 +32,9 @@ export function CameraRig() {
   const pos = useRef(new Vector3()).current;
   const ahead = useRef(new Vector3()).current;
   const target = useRef(new Vector3()).current;
+  const parallax = useRef(new Vector2()).current;
 
-  useFrame(() => {
+  useFrame((state, delta) => {
     const t = MathUtils.clamp(descent.progress, 0, 1);
 
     curve.getPointAt(t, pos);
@@ -41,7 +46,14 @@ export function CameraRig() {
     const tipOver = MathUtils.smoothstep(t, 0, TIP_OVER_END);
     target.lerpVectors(SURFACE_TARGET, ahead, tipOver);
 
+    // Damped pointer drift, applied to the position only — the gaze stays
+    // anchored on the spline target, so the head moves but the eyes don't.
+    parallax.x = MathUtils.damp(parallax.x, state.pointer.x, PARALLAX_LAMBDA, delta);
+    parallax.y = MathUtils.damp(parallax.y, state.pointer.y, PARALLAX_LAMBDA, delta);
+
     camera.position.copy(pos);
+    camera.position.x += parallax.x * PARALLAX.x;
+    camera.position.y += parallax.y * PARALLAX.y;
     camera.lookAt(target);
 
     descent.depth = Math.max(0, -pos.y);
