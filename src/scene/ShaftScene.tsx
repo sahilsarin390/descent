@@ -1,6 +1,8 @@
 import { Canvas } from '@react-three/fiber';
 import { CameraRig } from './CameraRig';
 import { Shaft } from './Shaft';
+import { ShaftLights } from './ShaftLights';
+import { Particles } from './Particles';
 
 const VOID = '#04060a';
 
@@ -16,6 +18,8 @@ export function ShaftScene() {
       <fogExp2 attach="fog" args={[VOID, 0.045]} />
       <ambientLight color="#1a2230" intensity={0.4} />
       <Shaft />
+      <ShaftLights />
+      <Particles />
       <CameraRig />
     </Canvas>
   );
