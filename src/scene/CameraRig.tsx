@@ -1,0 +1,70 @@
+import { useMemo, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { CatmullRomCurve3, MathUtils, Vector3 } from 'three';
+import { TOTAL_DEPTH } from '../stations/stations';
+import { descent } from '../systems/scroll';
+
+/** Where the camera waits at progress 0: just off the platform, eye height. */
+const SURFACE_EYE = new Vector3(0, 1.8, 6);
+/** What it looks at while at the surface: the shaft mouth on the platform. */
+const SURFACE_TARGET = new Vector3(0, 0.9, 0);
+
+/** How far along the curve (0..1) the gaze leads the camera. */
+const LOOK_AHEAD = 0.035;
+/** Portion of the descent over which the gaze tips from the plate to the shaft. */
+const TIP_OVER_END = 0.06;
+
+/**
+ * The camera rides a Catmull-Rom spline built from the station depths:
+ * it starts outside the shaft mouth, tips over the edge, then sinks with a
+ * slight lateral sway so the descent reads as suspended rather than on
+ * rails. The gaze leads the camera down the curve, which produces a natural
+ * downward lean without any explicit rotation keyframes.
+ */
+export function CameraRig() {
+  const camera = useThree((s) => s.camera);
+  const curve = useMemo(buildDescentCurve, []);
+
+  const pos = useRef(new Vector3()).current;
+  const ahead = useRef(new Vector3()).current;
+  const target = useRef(new Vector3()).current;
+
+  useFrame(() => {
+    const t = MathUtils.clamp(descent.progress, 0, 1);
+
+    curve.getPointAt(t, pos);
+    curve.getPointAt(Math.min(t + LOOK_AHEAD, 1), ahead);
+    ahead.y -= 2.5;
+
+    // Blend the gaze from the surface plate to the shaft below as the
+    // descent begins, so arrival frames the plate, not the hole.
+    const tipOver = MathUtils.smoothstep(t, 0, TIP_OVER_END);
+    target.lerpVectors(SURFACE_TARGET, ahead, tipOver);
+
+    camera.position.copy(pos);
+    camera.lookAt(target);
+
+    descent.depth = Math.max(0, -pos.y);
+  });
+
+  return null;
+}
+
+function buildDescentCurve(): CatmullRomCurve3 {
+  const points: Vector3[] = [
+    SURFACE_EYE.clone(),
+    new Vector3(0, 1.2, 2.4),
+    new Vector3(0, -2.5, 0),
+  ];
+
+  // Sway is eased in below the mouth so the tip-over stays clean, then
+  // wanders within ~0.45m of the shaft axis.
+  for (let d = 8; d <= TOTAL_DEPTH; d += 6) {
+    const sway = MathUtils.smoothstep(d, 8, 20) * 0.45;
+    points.push(
+      new Vector3(Math.sin(d * 0.33) * sway, -d, Math.cos(d * 0.21) * sway),
+    );
+  }
+
+  return new CatmullRomCurve3(points);
+}

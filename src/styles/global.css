@@ -46,6 +46,11 @@ html.lenis body {
   background: rgba(190, 205, 220, 0.15);
 }
 
+.canvas-root {
+  position: fixed;
+  inset: 0;
+}
+
 .descent-track {
   position: relative;
   width: 100%;
