@@ -28,7 +28,9 @@ export function ShaftLights() {
   const fixtures = useRef<InstancedMesh>(null);
   const lightA = useRef<PointLight>(null);
   const lightB = useRef<PointLight>(null);
-  const scratch = useRef(new Vector3()).current;
+  const targetA = useRef(new Vector3()).current;
+  const targetB = useRef(new Vector3()).current;
+  const settled = useRef(false);
 
   useLayoutEffect(() => {
     const mesh = fixtures.current;
@@ -44,7 +46,7 @@ export function ShaftLights() {
     mesh.instanceMatrix.needsUpdate = true;
   }, []);
 
-  useFrame(() => {
+  useFrame((_, delta) => {
     const nearest = Math.max(
       0,
       Math.min(
@@ -52,16 +54,26 @@ export function ShaftLights() {
         Math.round((descent.depth - FIRST_FIXTURE) / FIXTURE_SPACING),
       ),
     );
-    if (lightA.current) {
-      fixturePosition(nearest, scratch);
-      // Pull the light off the wall so it grazes the girders instead of
-      // burying itself in the fixture slab.
-      lightA.current.position.set(scratch.x, scratch.y, scratch.z * 0.8);
+    // Pull the lights off the wall so they graze the girders instead of
+    // burying themselves in the fixture slabs.
+    fixturePosition(nearest, targetA);
+    targetA.z *= 0.8;
+    fixturePosition(nearest + 1, targetB);
+    targetB.z *= 0.8;
+
+    if (!lightA.current || !lightB.current) return;
+    if (!settled.current) {
+      // First frame: snap, then glide ever after.
+      lightA.current.position.copy(targetA);
+      lightB.current.position.copy(targetB);
+      settled.current = true;
+      return;
     }
-    if (lightB.current) {
-      fixturePosition(nearest + 1, scratch);
-      lightB.current.position.set(scratch.x, scratch.y, scratch.z * 0.8);
-    }
+    // Damped pursuit instead of teleporting to the next fixture — the
+    // handoff reads as the glow sliding down the shaft, not a light snap.
+    const ease = 1 - Math.exp(-5 * delta);
+    lightA.current.position.lerp(targetA, ease);
+    lightB.current.position.lerp(targetB, ease);
   });
 
   return (
