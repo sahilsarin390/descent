@@ -34,3 +34,26 @@ export const PALETTE = {
 
 /** Neon density ramp: strip coverage eases in between these depths (meters). */
 export const NEON_RAMP = { start: 6, full: 40 } as const;
+
+/**
+ * Shaft signage: set dressing, not visitor content, so it lives here
+ * rather than in content/ (visual direction spec §5). Tones follow the
+ * palette roles — cyan structure, magenta information, amber hazard.
+ */
+export interface ShaftSign {
+  depth: number;
+  text: string;
+  tone: keyof Pick<typeof PALETTE, 'cyan' | 'magenta' | 'amber'>;
+}
+
+export const shaftSignage: ShaftSign[] = [
+  { depth: 9, text: 'SECTION 01', tone: 'cyan' },
+  { depth: 16, text: 'KEEP CLEAR OF GUIDE RAILS', tone: 'amber' },
+  { depth: 23, text: 'SECTION 02', tone: 'cyan' },
+  { depth: 30, text: 'B1 ▸ THE RECORD — SEALED', tone: 'magenta' },
+  { depth: 38, text: 'SECTION 03', tone: 'cyan' },
+  { depth: 45, text: 'VENTILATION ACTIVE', tone: 'cyan' },
+  { depth: 52, text: 'AUTH REQUIRED BEYOND THIS POINT', tone: 'magenta' },
+  { depth: 58, text: 'SECTION 04', tone: 'cyan' },
+  { depth: 70, text: 'B2 ▸ LABORATORY', tone: 'magenta' },
+];

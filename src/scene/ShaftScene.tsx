@@ -5,6 +5,8 @@ import { CameraRig } from './CameraRig';
 import { Shaft } from './Shaft';
 import { ShaftLights } from './ShaftLights';
 import { NeonStrips } from './NeonStrips';
+import { HazardMarks } from './HazardMarks';
+import { SignagePlanes } from './SignagePlanes';
 import { Particles } from './Particles';
 import { SurfaceExterior } from './SurfaceExterior';
 import { perf } from '../systems/performance';
@@ -42,6 +44,8 @@ export function ShaftScene() {
       <SurfaceExterior />
       <Shaft />
       <NeonStrips />
+      <HazardMarks />
+      <SignagePlanes />
       <ShaftLights />
       <Particles count={PARTICLE_COUNTS[tier]} />
       <CameraRig />
