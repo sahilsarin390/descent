@@ -43,6 +43,12 @@ export function initScroll(track: HTMLElement): () => void {
     wheelMultiplier: 0.9,
   });
 
+  if (import.meta.env.DEV) {
+    // Dev-only handle so tooling can drive the descent (Lenis swallows
+    // external window.scrollTo while smoothing is active).
+    (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
+  }
+
   lenis.on('scroll', ScrollTrigger.update);
   const tick = (time: number) => lenis.raf(time * 1000);
   gsap.ticker.add(tick);
