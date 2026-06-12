@@ -140,7 +140,7 @@ export function Shaft() {
           rotation-y={side.rotationY}
         >
           <planeGeometry args={[HALF * 2, SPAN]} />
-          <meshStandardMaterial color="#0c1016" roughness={1} metalness={0} />
+          <meshStandardMaterial color="#0a0d16" roughness={0.9} metalness={0.1} />
         </mesh>
       ))}
       {/* The camera travels inside the structure, so culling by the combined
@@ -151,7 +151,7 @@ export function Shaft() {
         frustumCulled={false}
       >
         <boxGeometry />
-        <meshStandardMaterial color="#232a35" roughness={0.8} metalness={0.55} />
+        <meshStandardMaterial color="#10141f" roughness={0.55} metalness={0.75} />
       </instancedMesh>
       <instancedMesh
         ref={cables}
@@ -159,7 +159,7 @@ export function Shaft() {
         frustumCulled={false}
       >
         <cylinderGeometry args={[1, 1, 1, 6]} />
-        <meshStandardMaterial color="#161b22" roughness={0.6} metalness={0.8} />
+        <meshStandardMaterial color="#0c0f15" roughness={0.5} metalness={0.85} />
       </instancedMesh>
     </group>
   );

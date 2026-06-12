@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { InstancedMesh, Matrix4, PointLight, Vector3 } from 'three';
-import { TOTAL_DEPTH } from '../stations/stations';
+import { PALETTE, TOTAL_DEPTH } from '../stations/stations';
 import { descent } from '../systems/scroll';
 
 const FIRST_FIXTURE = 8;
@@ -72,19 +72,21 @@ export function ShaftLights() {
         frustumCulled={false}
       >
         <boxGeometry />
-        <meshBasicMaterial color="#cfe4f2" />
+        <meshBasicMaterial color={PALETTE.cyan} toneMapped={false} />
       </instancedMesh>
+      {/* The sweep pair alternates color roles: cyan structure light chased
+          by a magenta one, per the visual direction spec. */}
       <pointLight
         ref={lightA}
-        color="#9fc2dd"
+        color={PALETTE.cyan}
         intensity={26}
         distance={16}
         decay={2}
       />
       <pointLight
         ref={lightB}
-        color="#9fc2dd"
-        intensity={26}
+        color={PALETTE.magenta}
+        intensity={20}
         distance={16}
         decay={2}
       />

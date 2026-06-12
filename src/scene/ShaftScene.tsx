@@ -8,8 +8,7 @@ import { Particles } from './Particles';
 import { SurfaceExterior } from './SurfaceExterior';
 import { perf } from '../systems/performance';
 import type { QualityTier } from '../systems/performance';
-
-const VOID = '#04060a';
+import { PALETTE } from '../stations/stations';
 
 const PARTICLE_COUNTS: Record<QualityTier, number> = {
   high: 1200,
@@ -36,9 +35,9 @@ export function ShaftScene() {
         flipflops={3}
         onFallback={() => perf.degrade()}
       />
-      <color attach="background" args={[VOID]} />
-      <fogExp2 attach="fog" args={[VOID, 0.045]} />
-      <ambientLight color="#1a2230" intensity={0.4} />
+      <color attach="background" args={[PALETTE.void]} />
+      <fogExp2 attach="fog" args={[PALETTE.void, 0.042]} />
+      <ambientLight color="#1d2440" intensity={0.5} />
       <SurfaceExterior />
       <Shaft />
       <ShaftLights />

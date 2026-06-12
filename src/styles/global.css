@@ -1,7 +1,7 @@
 :root {
   --ink: rgba(190, 205, 220, 0.85);
   --ink-dim: rgba(190, 205, 220, 0.45);
-  --void: #04060a;
+  --void: #0a0e1a;
   --mono: ui-monospace, 'Cascadia Mono', 'JetBrains Mono', Menlo, Consolas,
     monospace;
 }

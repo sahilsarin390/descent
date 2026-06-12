@@ -110,8 +110,8 @@ export function SurfaceExterior() {
       {/* Faint cold sky fill — just enough to separate the headframe
           silhouettes from the night. Reads as moonless sky, not a lamp. */}
       <hemisphereLight
-        color="#23303f"
-        groundColor="#05070a"
+        color="#1e2a44"
+        groundColor="#070910"
         intensity={0.25}
       />
     </group>
