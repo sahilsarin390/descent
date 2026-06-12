@@ -1,23 +1,20 @@
-import { useLayoutEffect, useRef } from 'react';
-import type { RefObject } from 'react';
-import { Euler, InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three';
+import { useRef } from 'react';
+import { InstancedMesh } from 'three';
 import { TOTAL_DEPTH } from '../stations/stations';
+import { useInstances } from './instancing';
+import type { InstanceSpec } from './instancing';
 
 /** Shaft half-width: the walls sit at ±3m. */
-const HALF = 3;
+export const SHAFT_HALF = 3;
+const HALF = SHAFT_HALF;
 /** Steelwork rises slightly above the mouth and continues well past the end
  * of the descent, so looking down always reads as more shaft, never a floor. */
 const TOP = 0.5;
-const BOTTOM = -(TOTAL_DEPTH + 30);
+export const SHAFT_BOTTOM = -(TOTAL_DEPTH + 30);
+const BOTTOM = SHAFT_BOTTOM;
 const SPAN = TOP - BOTTOM;
 const MID = (TOP + BOTTOM) / 2;
-const RING_SPACING = 3;
-
-interface InstanceSpec {
-  position: [number, number, number];
-  scale: [number, number, number];
-  rotation?: [number, number, number];
-}
+export const RING_SPACING = 3;
 
 /**
  * All girders share one unit-box geometry stretched per instance, and all
@@ -91,30 +88,6 @@ function buildCables(): InstanceSpec[] {
     position: [x, MID, z],
     scale: [0.018, SPAN, 0.018],
   }));
-}
-
-function useInstances(
-  ref: RefObject<InstancedMesh | null>,
-  specs: InstanceSpec[],
-) {
-  useLayoutEffect(() => {
-    const mesh = ref.current;
-    if (!mesh) return;
-    const matrix = new Matrix4();
-    const position = new Vector3();
-    const quaternion = new Quaternion();
-    const euler = new Euler();
-    const scale = new Vector3();
-    specs.forEach((spec, i) => {
-      position.set(...spec.position);
-      euler.set(...(spec.rotation ?? [0, 0, 0]));
-      quaternion.setFromEuler(euler);
-      scale.set(...spec.scale);
-      matrix.compose(position, quaternion, scale);
-      mesh.setMatrixAt(i, matrix);
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-  }, [ref, specs]);
 }
 
 const WALL_SIDES: { position: [number, number, number]; rotationY: number }[] =

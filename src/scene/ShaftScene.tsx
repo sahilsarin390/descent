@@ -4,6 +4,7 @@ import { PerformanceMonitor } from '@react-three/drei';
 import { CameraRig } from './CameraRig';
 import { Shaft } from './Shaft';
 import { ShaftLights } from './ShaftLights';
+import { NeonStrips } from './NeonStrips';
 import { Particles } from './Particles';
 import { SurfaceExterior } from './SurfaceExterior';
 import { perf } from '../systems/performance';
@@ -40,6 +41,7 @@ export function ShaftScene() {
       <ambientLight color="#1d2440" intensity={0.5} />
       <SurfaceExterior />
       <Shaft />
+      <NeonStrips />
       <ShaftLights />
       <Particles count={PARTICLE_COUNTS[tier]} />
       <CameraRig />
