@@ -11,6 +11,13 @@ const SURFACE_TARGET = new Vector3(0, 0.9, 0);
 
 /** How far along the curve (0..1) the gaze leads the camera. */
 const LOOK_AHEAD = 0.035;
+/**
+ * The spline continues past the end of the descent so the gaze always has
+ * real curve (with sway) to lead into. Without this, the look-ahead clamps
+ * to the curve end, the gaze collapses toward straight down — a lookAt
+ * singularity — and the last meter jitters.
+ */
+const CURVE_OVERSHOOT = 12;
 /** Portion of the descent over which the gaze tips from the plate to the shaft. */
 const TIP_OVER_END = 0.06;
 /** Mouse parallax: how far (meters) the viewpoint drifts at full deflection. */
@@ -29,13 +36,28 @@ export function CameraRig() {
   const camera = useThree((s) => s.camera);
   const curve = useMemo(buildDescentCurve, []);
 
+  // Arc-length fraction where the camera ends: exactly TOTAL_DEPTH meters
+  // down, even though the curve itself continues into the overshoot.
+  const endT = useMemo(() => {
+    const probe = new Vector3();
+    let lo = 0;
+    let hi = 1;
+    for (let i = 0; i < 24; i += 1) {
+      const mid = (lo + hi) / 2;
+      curve.getPointAt(mid, probe);
+      if (probe.y > -TOTAL_DEPTH) lo = mid;
+      else hi = mid;
+    }
+    return (lo + hi) / 2;
+  }, [curve]);
+
   const pos = useRef(new Vector3()).current;
   const ahead = useRef(new Vector3()).current;
   const target = useRef(new Vector3()).current;
   const parallax = useRef(new Vector2()).current;
 
   useFrame((state, delta) => {
-    const t = MathUtils.clamp(descent.progress, 0, 1);
+    const t = MathUtils.clamp(descent.progress, 0, 1) * endT;
 
     curve.getPointAt(t, pos);
     curve.getPointAt(Math.min(t + LOOK_AHEAD, 1), ahead);
@@ -71,7 +93,7 @@ function buildDescentCurve(): CatmullRomCurve3 {
 
   // Sway is eased in below the mouth so the tip-over stays clean, then
   // wanders within ~0.45m of the shaft axis.
-  for (let d = 8; d <= TOTAL_DEPTH; d += 6) {
+  for (let d = 8; d <= TOTAL_DEPTH + CURVE_OVERSHOOT; d += 6) {
     const sway = MathUtils.smoothstep(d, 8, 20) * 0.45;
     points.push(
       new Vector3(Math.sin(d * 0.33) * sway, -d, Math.cos(d * 0.21) * sway),
