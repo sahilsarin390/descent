@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { Object3D, Path, Shape, ShapeGeometry } from 'three';
+import { AdditiveBlending, DoubleSide, Object3D, Path, Shape, ShapeGeometry } from 'three';
+import { PALETTE } from '../stations/stations';
 
 /** The opening in the ground is slightly wider than the shaft walls. */
 const MOUTH_HALF = 3.2;
@@ -114,6 +115,30 @@ export function SurfaceExterior() {
         groundColor="#070910"
         intensity={0.25}
       />
+
+      {/* Cyan leaking up out of the mouth — the surface tease of what's
+          below (visual direction spec §4). The shaft below is the implied
+          source; the cone is a faked volume, the uplight catches the
+          headframe's underside. */}
+      <pointLight
+        position={[0, -3, 0]}
+        color={PALETTE.cyan}
+        intensity={26}
+        distance={15}
+        decay={2}
+      />
+      <mesh position={[0, 1.7, 0]} rotation-y={Math.PI / 4}>
+        <cylinderGeometry args={[3.5, 2.95, 4.2, 4, 1, true]} />
+        <meshBasicMaterial
+          color={PALETTE.cyan}
+          transparent
+          opacity={0.05}
+          side={DoubleSide}
+          blending={AdditiveBlending}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
     </group>
   );
 }
