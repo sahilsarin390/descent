@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { AdditiveBlending, DoubleSide, Object3D, Path, Shape, ShapeGeometry } from 'three';
+import { AdditiveBlending, BackSide, Object3D, Path, Shape, ShapeGeometry } from 'three';
 import { PALETTE } from '../stations/stations';
 
 /** The opening in the ground is slightly wider than the shaft walls. */
@@ -123,17 +123,21 @@ export function SurfaceExterior() {
       <pointLight
         position={[0, -3, 0]}
         color={PALETTE.cyan}
-        intensity={26}
+        intensity={18}
         distance={15}
         decay={2}
       />
-      <mesh position={[0, 1.7, 0]} rotation-y={Math.PI / 4}>
-        <cylinderGeometry args={[3.5, 2.95, 4.2, 4, 1, true]} />
+      {/* Kept low and narrow: at arrival the camera stands 3m away, so a
+          tall cone would fill the whole frame and drown the night. BackSide
+          shows only the far inner faces — one additive layer, reads as a
+          column of haze standing in the mouth. */}
+      <mesh position={[0, 0.45, 0]} rotation-y={Math.PI / 4}>
+        <cylinderGeometry args={[2.1, 3.05, 2.1, 4, 1, true]} />
         <meshBasicMaterial
           color={PALETTE.cyan}
           transparent
-          opacity={0.05}
-          side={DoubleSide}
+          opacity={0.022}
+          side={BackSide}
           blending={AdditiveBlending}
           depthWrite={false}
           toneMapped={false}
