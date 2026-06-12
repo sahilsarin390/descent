@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { AdditiveBlending, ShaderMaterial } from 'three';
-import { TOTAL_DEPTH } from '../stations/stations';
+import { AdditiveBlending, Color, ShaderMaterial } from 'three';
+import { PALETTE, TOTAL_DEPTH } from '../stations/stations';
 
 const TOP = 2;
 const BOTTOM = -(TOTAL_DEPTH + 6);
@@ -12,6 +12,8 @@ const vertexShader = /* glsl */ `
   uniform float uPixelRatio;
   attribute float aSeed;
   varying float vFade;
+  varying float vSeed;
+  varying float vDepthMix;
 
   void main() {
     vec3 p = position;
@@ -26,17 +28,27 @@ const vertexShader = /* glsl */ `
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_PointSize = (2.4 + aSeed * 2.2) * uPixelRatio * (8.0 / -mv.z);
     vFade = smoothstep(26.0, 4.0, -mv.z);
+    vSeed = aSeed;
+    vDepthMix = clamp((-p.y - 12.0) / 34.0, 0.0, 1.0);
     gl_Position = projectionMatrix * mv;
   }
 `;
 
 const fragmentShader = /* glsl */ `
+  uniform vec3 uCyan;
+  uniform vec3 uMagenta;
   varying float vFade;
+  varying float vSeed;
+  varying float vDepthMix;
 
   void main() {
     float d = length(gl_PointCoord - 0.5);
-    float alpha = smoothstep(0.5, 0.08, d) * vFade * 0.4;
-    gl_FragColor = vec4(0.62, 0.71, 0.82, alpha);
+    float alpha = smoothstep(0.5, 0.08, d) * vFade * 0.38;
+    // Motes take the color of their depth band: cyan up top, a growing
+    // magenta share deeper down — dust as part of the lighting, not snow.
+    float magentaShare = 0.12 + 0.38 * vDepthMix;
+    vec3 tint = mix(uCyan, uMagenta, step(vSeed, magentaShare));
+    gl_FragColor = vec4(tint, alpha);
   }
 `;
 
@@ -59,6 +71,8 @@ export function Particles({ count = 1200 }: { count?: number }) {
     () => ({
       uTime: { value: 0 },
       uPixelRatio: { value: 1 },
+      uCyan: { value: new Color(PALETTE.cyan).multiplyScalar(0.75) },
+      uMagenta: { value: new Color(PALETTE.magenta).multiplyScalar(0.8) },
     }),
     [],
   );
