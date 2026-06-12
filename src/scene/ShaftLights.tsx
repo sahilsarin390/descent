@@ -86,8 +86,8 @@ export function ShaftLights() {
       <pointLight
         ref={lightB}
         color={PALETTE.magenta}
-        intensity={20}
-        distance={16}
+        intensity={10}
+        distance={14}
         decay={2}
       />
     </group>

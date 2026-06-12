@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { InstancedMesh, MathUtils } from 'three';
+import { Color, InstancedMesh, MathUtils } from 'three';
 import { NEON_RAMP, PALETTE } from '../stations/stations';
 import { layoutHash, useInstances } from './instancing';
 import type { InstanceSpec } from './instancing';
@@ -7,6 +7,10 @@ import { RING_SPACING, SHAFT_BOTTOM } from './Shaft';
 
 /** Dimmer cyan for the small LED runner dashes — guide markers, not lighting. */
 const LED_CYAN = '#1d96a3';
+/** Magenta reads perceptually louder than cyan at equal emissive — pull it back. */
+const MAGENTA_STRIP = new Color(PALETTE.magenta).multiplyScalar(0.82);
+/** Fraction of strips that carry the magenta information accent. */
+const MAGENTA_SHARE = 0.18;
 
 const CABLE_CORNERS: [number, number][] = [
   [2.5, 2.5],
@@ -43,7 +47,9 @@ function buildLayout() {
         position: [0, y + 0.16, side * 2.79],
         scale: [4.8, 0.055, 0.055],
       };
-      (layoutHash(bay * 7 + side * 3 + 1) < 0.25 ? magenta : cyan).push(strip);
+      (layoutHash(bay * 7 + side * 3 + 1) < MAGENTA_SHARE ? magenta : cyan).push(
+        strip,
+      );
     }
 
     // Occasional vertical strip down a corner column.
@@ -96,7 +102,7 @@ export function NeonStrips() {
         frustumCulled={false}
       >
         <boxGeometry />
-        <meshBasicMaterial color={PALETTE.magenta} toneMapped={false} />
+        <meshBasicMaterial color={MAGENTA_STRIP} toneMapped={false} />
       </instancedMesh>
       <instancedMesh
         ref={ledMesh}
