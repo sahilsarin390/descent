@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
+import { Bloom, EffectComposer, ToneMapping } from '@react-three/postprocessing';
+import { ToneMappingMode } from 'postprocessing';
 import { CameraRig } from './CameraRig';
 import { Shaft } from './Shaft';
 import { ShaftLights } from './ShaftLights';
@@ -49,6 +51,21 @@ export function ShaftScene() {
       <ShaftLights />
       <Particles count={PARTICLE_COUNTS[tier]} />
       <CameraRig />
+      {/* Bloom is what turns emissive strips into neon. Luminance threshold
+          keeps it to the strips/signage; the quality tier sheds it first. */}
+      {tier !== 'low' && (
+        <EffectComposer multisampling={0}>
+          <Bloom
+            mipmapBlur
+            intensity={tier === 'high' ? 0.85 : 0.45}
+            luminanceThreshold={0.45}
+            luminanceSmoothing={0.25}
+          />
+          {/* The composer bypasses the renderer's output tone mapping;
+              reapply ACES here or the dark grade washes out. */}
+          <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+        </EffectComposer>
+      )}
     </Canvas>
   );
 }
