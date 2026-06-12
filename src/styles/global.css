@@ -1,6 +1,9 @@
 :root {
-  --ink: rgba(190, 205, 220, 0.85);
-  --ink-dim: rgba(190, 205, 220, 0.45);
+  --ink: rgba(214, 245, 250, 0.9);
+  --ink-dim: rgba(151, 215, 226, 0.5);
+  --cyan: #36e6f0;
+  --cyan-glow: rgba(54, 230, 240, 0.35);
+  --magenta: #f049c8;
   --void: #0a0e1a;
   --mono: ui-monospace, 'Cascadia Mono', 'JetBrains Mono', Menlo, Consolas,
     monospace;
@@ -62,7 +65,8 @@ html.lenis body {
   bottom: 24px;
   font-size: 12px;
   letter-spacing: 0.24em;
-  color: var(--ink-dim);
+  color: var(--cyan);
+  text-shadow: 0 0 8px var(--cyan-glow);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
   user-select: none;
@@ -74,9 +78,12 @@ html.lenis body {
   top: 56%;
   transform: translate(-50%, -50%);
   padding: 28px 44px 24px;
-  border: 1px solid rgba(190, 205, 220, 0.28);
-  background: rgba(8, 11, 16, 0.42);
+  border: 1px solid rgba(54, 230, 240, 0.35);
+  background: rgba(7, 10, 18, 0.5);
   backdrop-filter: blur(2px);
+  box-shadow:
+    0 0 22px rgba(54, 230, 240, 0.1),
+    inset 0 0 18px rgba(54, 230, 240, 0.05);
   text-align: center;
 }
 
@@ -87,6 +94,7 @@ html.lenis body {
   /* Re-center optically: letter-spacing trails the last glyph */
   margin-right: -0.34em;
   color: var(--ink);
+  text-shadow: 0 0 10px var(--cyan-glow);
 }
 
 .surface-plate__line {
